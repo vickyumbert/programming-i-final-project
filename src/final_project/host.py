@@ -48,6 +48,9 @@ class Host:
                     'seller_id': place.host_id,
                     'buyer_id': self.host_id,
                     'spread': self.profits - ask_price,
+                    # Original rule: the buyer offers all of its funds
                     'bid_price': self.profits,
+                    # Modified rule: the buyer offers the asking price
+                    # 'bid_price': ask_price,
                 })
         return bids

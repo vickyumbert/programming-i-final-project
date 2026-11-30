@@ -1,4 +1,5 @@
 # TODO: Document
+import matplotlib.pyplot as plt
 import random
 from final_project.city import City
 random.seed(42)
@@ -12,9 +13,16 @@ area_rates = {
 
 city = City(size=10, area_rates=area_rates)
 city.initialize()
-
+avg_sale_price = [] # average price of the places sold each month
 for _ in range(180):# 180 months that are 15 years 
     transactions = city.iterate()
+    if transactions:
+        avg_sale_price.append(
+            sum(t["bid_price"] for t in transactions) / len(transactions)
+        )
+    else:
+        avg_sale_price.append(None)   # no sales this month
+
     if city.step % 30 == 0: #to see if it works in 6 lines 
          print(f"Mes {city.step}: {len(transactions)} compras este mes")
 owners = {place.host_id for place in city.places}
@@ -25,4 +33,15 @@ print("Hosts que aún poseen algún piso:", len(owners))
 # plt.savefig("reports/graph1.png")
 # plt.savefig("reports/graph2.png")
 
+# --- graph2 ---
+months = [m for m, p in enumerate(avg_sale_price, start=1) if p is not None]
+prices = [p for p in avg_sale_price if p is not None]
+
+fig2, ax2 = plt.subplots(figsize=(14, 6))
+ax2.plot(months, prices, marker="o", linestyle="")
+ax2.set_xlabel("Month")
+ax2.set_ylabel("Average sale price")
+ax2.set_title("Average sale price of traded places over time (original rule)")
+plt.tight_layout()
+plt.savefig("reports/graph2_v0.png", dpi=150)
 

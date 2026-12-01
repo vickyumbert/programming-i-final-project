@@ -25,9 +25,7 @@ for _ in range(180):# 180 months that are 15 years
     else:
         avg_sale_price.append(None)   # no sales this month
 
-    if city.step % 30 == 0: #to see if it works in 6 lines 
-         print(f"Mes {city.step}: {len(transactions)} compras este mes")
-owners = {place.host_id for place in city.places}
+
 
 #Wealth of each host = profits + latest price
 wealth = []
@@ -51,7 +49,7 @@ handles = [plt.Rectangle((0,0), 1, 1, color=c) for c in colors.values()]
 ax.legend(handles, [f"Area {a}" for a in colors], title="Origin area")
 plt.tight_layout()
 plt.savefig("reports/graph1.png", dpi=150)
-# plt.savefig("reports/graph2.png")
+
 
 # --- graph2 ---
 months = [m for m, p in enumerate(avg_sale_price, start=1) if p is not None]

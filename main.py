@@ -1,10 +1,9 @@
 
-
 import random
 import matplotlib.pyplot as plt
 import pandas as pd
 from final_project.city import City
-random.seed(42)
+random.seed(42) # Fix the seed to make simulation results reproducible.
 
 area_rates = {
     0: (100, 200),
@@ -26,8 +25,7 @@ for _ in range(180):# 180 months that are 15 years
         avg_sale_price.append(None)   # no sales this month
 
 
-
-#Wealth of each host = profits + latest price
+# Calculate each host's wealth from available profits and owned listings.
 wealth = []
 for host in city.hosts:
      property_value = 0
@@ -36,6 +34,7 @@ for host in city.hosts:
           property_value = property_value + place.price[max(place.price)]
      wealth.append({"host_id":host.host_id, "area": host.area, "wealth": host.profits + property_value})    
 
+# Sort hosts from lowest to highest wealth for the bar chart.
 df= pd.DataFrame(wealth).sort_values("wealth").reset_index(drop=True)
 colors = { 0: "tab:blue", 1: "tab:green", 2: "tab:orange", 3: "tab:red"}
 fig, ax = plt.subplots(figsize=(14, 6))

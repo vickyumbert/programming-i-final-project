@@ -2,19 +2,30 @@ import random
 
 class Place:
     
-    """Represent a listing in the city.
+    """Represent one listing in the city simulation.
 
-    Store its ID, owner, area, nightly rate, price history, and occupancy.
+    Attributes:
+        place_id: Unique identifier of the listing.
+        host_id: Identifier of its current owner.
+        city: City that contains this listing.
+        neighbours: IDs of adjacent listings inside the grid.
+        area: Quadrant of the city where the listing is located.
+        rate: Nightly rate assigned to the listing.
+        price: Sale-price history, indexed by simulation step.
+        occupancy: Number of occupied days in the current month.
     """
 
     def __init__(self, place_id, host_id, city):
-        """Initialize a listing with its ID, host, and city."""
+        """Store the listing's identifier, initial owner, and city."""
         self.place_id = place_id
         self.host_id = host_id
         self.city = city
 
     def setup(self):
-        """Set the listing's neighbours, area, rate, and initial price."""
+        """Set the listing's neighbours, area, nightly rate, and initial price.
+
+        The initial sale price is 900 times the nightly rate at step 0.
+        """
         n = self.city.size
         x = self.place_id % n
         y = self.place_id // n
@@ -45,7 +56,11 @@ class Place:
 
 
     def update_occupancy(self):
-        """Set monthly occupancy based on the rate relative to the area's average."""
+        """Set monthly occupancy according to the rate's position in its area.
+
+        Listings priced above the area average receive 5 to 15 occupied days;
+        the others receive 10 to 20 days.
+        """
         rates_in_area = [
             place.rate
             for place in self.city.places

@@ -5,12 +5,31 @@ from final_project.place import Place
 
 
 class City:
+    """Manage the listings, hosts, and market simulation.
+
+    Attributes:
+        size: Number of cells along each side of the grid.
+        area_rates: Nightly rate ranges for each city area.
+        step: Current month of the simulation.
+        places: Listing objects indexed by place ID.
+        hosts: Host objects indexed by host ID.
+    """
     def __init__(self, size, area_rates):
+        """Create a city with a grid size and rate ranges.
+
+        Args:
+            size: Number of cells along each side of the grid.
+            area_rates: Minimum and maximum nightly rates for each area.
+        """
         self.size = size
         self.area_rates = area_rates
         self.step = 0
 
     def initialize(self):
+        """Create and store a Place and Host for every grid cell.
+
+        Each listing is set up before its initial owner is created.
+        """
         n = self.size
 
         places = [
@@ -27,12 +46,15 @@ class City:
         self.hosts = hosts
 
     def execute_transactions(self,transactions):
-        """Transfer the money and ownership for all the approved transactions"""
+        """Apply approved sales by transferring money and ownership.
+
+        Update both hosts' funds and assets, the listing's owner, and its
+        sale-price history for the current step.
+        """
         for t in transactions:
             buyer= self.hosts[t["buyer_id"]]
             seller= self.hosts[t["seller_id"]]
             place= self.places[t["place_id"]]
-        # here we transfer the money and the ownership and record the sale in price history
             buyer.profits = buyer.profits - t["bid_price"]
             seller.profits = seller.profits + t["bid_price"]
             buyer.assets.add(place.place_id)
@@ -41,51 +63,60 @@ class City:
             place.price[self.step] = t["bid_price"]
     
     def approve_bids(self,bids):
-        """Approve the bid, the highest one has priority"""
+        """Approve bids in descending order of their spread.
+
+        A host may buy at most one listing, and each listing may be sold
+        only once per simulation step.
+
+        Args:
+            bids: All bids submitted during the current step.
+
+        Returns:
+            The approved bid dictionaries.
+        """
         if not bids:
             return []
-     #most competitive bid first, we organize   
+        # Prioritize bids with the largest spread.
         df= pd.DataFrame(bids).sort_values("spread", ascending=False)
-
-        #A list to put the approved bids
         approved = []
-        #A set where we put the IDs of the buyers that have bought places in the month 
         used_buyers = set()
-        #A set where we put the IDs of the places that have been bought in the month
         used_places =set()
-        # A loopt to look at bids and decide if it's approved or not 
         for bid in df.to_dict("records"):
-            # A buyer can purchase at most one place per iteration
             if bid["buyer_id"] in used_buyers:
                 continue
-            # A place can only be sold onece 
             if bid["place_id"] in used_places:
                 continue
-            #If the 2 filters are okay then the bid is approved
             approved.append(bid)
             used_buyers.add(bid["buyer_id"])
             used_places.add(bid["place_id"])
         return approved
+    
     def clear_market(self):
-        """Collect bids, approve them and execute the approved transactions."""
-        #To collect the bids 
+        """Collect host bids and execute approved transactions.
+
+        Returns:
+            The transactions completed during this step.
+        """
         bids = []
         for host in self.hosts:
-            bids.extend(host.make_bids()) #with .extend we have a plain list
-        #To have the approved list of bids that now is in transactions  
+            bids.extend(host.make_bids()) 
         transactions = self.approve_bids(bids)
-        #To execute the transactions if they are approved 
         if transactions:
             self.execute_transactions(transactions)
         return transactions
 
     def iterate(self):
-        """Advance the simulation by one month"""
-        self.step += 1 #to pass to the next month from 0 to 1, then 2 and so on
-        #we update the places occupancy of each place each month 
+        """Advance the simulation by one monthly step.
+
+        Update the step number, place occupancy, and host profits before
+        clearing the market.
+
+        Returns:
+            The transactions completed during this step.
+        """
+        self.step += 1 
         for place in self.places:
             place.update_occupancy()
-        #we update the profits of each host each month 
         for host in self.hosts:
             host.update_profits()
         return self.clear_market()

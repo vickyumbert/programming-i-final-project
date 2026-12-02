@@ -34,6 +34,9 @@ conda env create -f environment.yml
 conda activate trial_pot
 pip install -e .
 python main.py
+```
+The simulation generates `graph1.png` and `graph2_v0.png` in the `reports/` folder.
+
 
 ## How to run Part 2
 
